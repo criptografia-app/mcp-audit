@@ -212,6 +212,26 @@ python3 -m unittest discover -s tests -v   # 9 tests, stdlib unittest
 Roadmap items are intentions, not promises or dates. Beta means the rule set
 and scoring will change as we learn; pin the version you gate CI on.
 
+## Run with Docker
+
+Nothing to install locally. Every push to `main` publishes a multi-arch image
+(amd64 and arm64) that runs as a non-root user and needs no network access:
+
+- `ghcr.io/criptografia-app/mcp-audit`
+- `criptografia/mcp-audit` on Docker Hub
+
+Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+
+```bash
+# audit a Claude Desktop config (read-only mount, no network needed)
+docker run --rm --network none \
+  -v "$HOME/Library/Application Support/Claude/claude_desktop_config.json:/work/config.json:ro" \
+  ghcr.io/criptografia-app/mcp-audit config.json
+```
+
+The unit tests also run inside Docker: `docker build --target test .`
+(CI runs them on every push and pull request, then smoke-tests the image).
+
 ## FAQ
 
 **Does it connect to my MCP servers or run them?**
