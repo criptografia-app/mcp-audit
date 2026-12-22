@@ -52,6 +52,17 @@ class TestAudit(unittest.TestCase):
         self.assertEqual(m.redact_arg("API_KEY=abc123"), "API_KEY=<redacted>")
         self.assertEqual(m.redact_arg("--port=9000"), "--port=9000")
 
+    def test_secret_flag_value_redacted(self):
+        cfg = {"command": "npx", "args": ["-y", "some-mcp", "--token", "s3cr3tValue123456",
+                                          "--api-key", "anotherSecret999", "--port", "9000",
+                                          "--header", "Authorization: Bearer tok_ABCDEF123"]}
+        report = m.audit_server("leaky", cfg)
+        blob = json.dumps(m.asdict(report))
+        for secret in ("s3cr3tValue123456", "anotherSecret999", "tok_ABCDEF123"):
+            self.assertNotIn(secret, blob)
+        self.assertIn("9000", report.args)  # non-secret flag values stay visible
+        self.assertIn("--token", report.args)
+
     def test_markdown_shape(self):
         md = m.render_markdown(self.result)
         self.assertIn("# MCP config audit", md)
