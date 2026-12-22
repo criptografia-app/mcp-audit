@@ -9,7 +9,7 @@
 <p align="center"><strong>What can your MCP servers actually touch?</strong><br>
 Per-server blast radius from your MCP config: filesystem, network, env names, auto-approved tools — scored, locally, no secret values printed.</p>
 
-<p align="center">![status: beta · pre-revenue](https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a) ![python: 3.10+ stdlib](https://img.shields.io/badge/python-3.10%2B%20stdlib-3776AB?style=flat-square&labelColor=04060a) ![mode: local · offline](https://img.shields.io/badge/mode-local%20%C2%B7%20offline-19f59a?style=flat-square&labelColor=04060a) ![secrets: names only](https://img.shields.io/badge/secrets-names%20only-e5484d?style=flat-square&labelColor=04060a) ![license: MIT](https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a)</p>
+<p align="center"><img alt="status: beta · pre-revenue" src="https://img.shields.io/badge/status-beta%20%C2%B7%20pre-revenue-e09040?style=flat-square&labelColor=04060a"> <img alt="python: 3.10+ stdlib" src="https://img.shields.io/badge/python-3.10%2B%20stdlib-3776AB?style=flat-square&labelColor=04060a"> <img alt="mode: local · offline" src="https://img.shields.io/badge/mode-local%20%C2%B7%20offline-19f59a?style=flat-square&labelColor=04060a"> <img alt="secrets: names only" src="https://img.shields.io/badge/secrets-names%20only-e5484d?style=flat-square&labelColor=04060a"> <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-c8a448?style=flat-square&labelColor=04060a"></p>
 
 <p align="center">
   <a href="https://criptografia.app"><strong>criptografia.app</strong></a> ·
