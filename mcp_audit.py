@@ -23,6 +23,10 @@ from urllib.parse import urlparse, urlunparse
 VERSION = "0.1.0-beta"
 
 SECRET_NAME_RE = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|PRIVATE|SESSION|COOKIE)", re.I)
+# A flag like --token / --api-key / --password whose value is the NEXT argument.
+SECRET_FLAG_RE = re.compile(
+    r"^--?[\w.-]*(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|PRIVATE|SESSION|COOKIE|BEARER)[\w.-]*$", re.I)
+AUTH_SCHEME_RE = re.compile(r"\b(Bearer|Basic|Token)\s+\S+", re.I)
 URL_RE = re.compile(r"https?://[^\s\"'<>]+", re.I)
 PATH_HINT_RE = re.compile(r"(^|[\s:=])((?:/|~/|\./|\.\./|[A-Za-z]:\\)[^\s\"'<>]*)")
 BROAD_PATHS = {"/", "~", "~/", "/home", "/users", "/etc", "/var", "c:\\", "c:/"}
@@ -75,9 +79,27 @@ def redact_arg(arg: str) -> str:
             return f"{key}=<redacted>"
     if re.match(r"^(sk-|ghp_|github_pat_|xox[baprs]-|AKIA[0-9A-Z]{16})", arg):
         return "<redacted-secret-like-value>"
+    if AUTH_SCHEME_RE.search(arg):
+        arg = AUTH_SCHEME_RE.sub(lambda m: f"{m.group(1)} <redacted>", arg)
     if URL_RE.search(arg):
         return URL_RE.sub(lambda m: redact_url(m.group(0)), arg)
     return arg
+
+
+def redact_args(raw_args: list) -> list[str]:
+    """Redact every argument, plus the value that follows a secret-named flag
+    (``--token abc``, ``--api-key abc``), which redact_arg alone cannot see."""
+    out: list[str] = []
+    hide_next = False
+    for raw in raw_args:
+        arg = str(raw)
+        if hide_next:
+            out.append("<redacted>")
+            hide_next = False
+            continue
+        out.append(redact_arg(arg))
+        hide_next = "=" not in arg and bool(SECRET_FLAG_RE.match(arg))
+    return out
 
 
 def redact_url(url: str) -> str:
@@ -131,7 +153,7 @@ def audit_server(name: str, cfg: object) -> ServerReport:
         cfg = {"_raw": cfg}
     command = cfg.get("command") if isinstance(cfg.get("command"), str) else None
     raw_args = cfg.get("args") if isinstance(cfg.get("args"), list) else []
-    args = [redact_arg(str(a)) for a in raw_args]
+    args = redact_args(raw_args)
     env = cfg.get("env") if isinstance(cfg.get("env"), dict) else {}
     env_names = sorted(str(k) for k in env.keys())  # names only, never values
     url_field = cfg.get("url") or cfg.get("serverUrl") or cfg.get("endpoint")
@@ -145,7 +167,7 @@ def audit_server(name: str, cfg: object) -> ServerReport:
     urls = extract_urls([str(url_field)] if url_field else []) + [
         u for u in extract_urls(args) if u not in extract_urls([str(url_field)] if url_field else [])
     ]
-    paths = extract_paths([str(a) for a in raw_args])
+    paths = extract_paths(args)  # redacted: a secret value never lands in a finding
 
     findings: list[Finding] = []
 
