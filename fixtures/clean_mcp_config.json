@@ -1,0 +1,1 @@
+{"_comment":"FAKE low-risk fixture: pinned package, one project folder, no secrets.","mcpServers":{"project-docs":{"args":["docs-server@0.4.1","./docs"],"command":"uvx","env":{"DOCS_LOCALE":"en"}}}}
