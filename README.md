@@ -212,25 +212,38 @@ python3 -m unittest discover -s tests -v   # 9 tests, stdlib unittest
 Roadmap items are intentions, not promises or dates. Beta means the rule set
 and scoring will change as we learn; pin the version you gate CI on.
 
-## Run with Docker
+## Research alignment — Anthropic `crypto-notes`
 
-Nothing to install locally. Every push to `main` publishes a multi-arch image
-(amd64 and arm64) that runs as a non-root user and needs no network access:
+In December 2026 Anthropic published
+[`crypto-notes`](https://github.com/anthropics/crypto-notes), a public set of
+cryptography research notes (rough, unpolished, CC0/MIT). We track it because
+it works on exactly the problems CRIPTOGRAFIA builds for: post-quantum
+signatures, threshold signing, and what happens to custody when the
+cryptography changes underneath it.
 
-- `ghcr.io/criptografia-app/mcp-audit`
-- `criptografia/mcp-audit` on Docker Hub
+**Honest framing:** the constructions below are *research we align our
+roadmap with* — they are **not implemented in this tool today**, and nothing
+here is an endorsement by Anthropic. Where a note maps to something this
+tool already does, we say so; where it is future work, we say that too.
 
-Tags: `latest` (main), `X.Y.Z` and `X.Y` for release tags, `sha-<short>` for each commit.
+mcp-audit maps the blast radius of every MCP server in your config —
+filesystem, network, env names, auto-approved tools — locally and offline.
+The `crypto-notes` alignment is about what an audit should become:
 
-```bash
-# audit a Claude Desktop config (read-only mount, no network needed)
-docker run --rm --network none \
-  -v "$HOME/Library/Application Support/Claude/claude_desktop_config.json:/work/config.json:ro" \
-  ghcr.io/criptografia-app/mcp-audit config.json
-```
+- [000007 — ML-DSA with a security proof on the machine code](https://github.com/anthropics/crypto-notes/blob/main/notes/000007-verified-ml-dsa/README.md)
+  — if audit reports and server identities are signed so a team can prove
+  *which* config was approved and *when*, the signature scheme should be
+  standard FIPS 204 with a machine-checked implementation, not a bespoke
+  scheme. Signed audit reports are roadmap, **not implemented today**.
+- [000005 — PQ VOPRF](https://github.com/anthropics/crypto-notes/blob/main/notes/000005-pq-voprf/README.md) — oblivious lookup: checking a
+  server/package against a known-bad list without revealing your whole
+  config to whoever runs the list. That is the privacy shape a future
+  reputation check for MCP servers would need; today mcp-audit is fully
+  offline and queries nothing.
 
-The unit tests also run inside Docker: `docker build --target test .`
-(CI runs them on every push and pull request, then smoke-tests the image).
+What is true today: local, offline scoring with named rules; secret
+values are never printed and nothing leaves the machine. No signing, no
+network lookups, no post-quantum cryptography in the tool itself.
 
 ## FAQ
 
